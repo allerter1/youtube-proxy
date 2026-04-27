@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل یوتیوب - YouTube Proxy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #1a1a1a;
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff0000;
+            white-space: nowrap;
+        }
+
+        .search-container {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            min-width: 250px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: 1px solid #444;
+            background: #121212;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #ff0000;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-red {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        .btn-red:hover {
+            background: #cc0000;
+        }
+
+        .btn-dark {
+            background: #333;
+            color: #fff;
+        }
+
+        .btn-dark:hover {
+            background: #444;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #1a1a1a;
+            padding: 15px 0;
+            border-left: 1px solid #333;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .sidebar-item:hover {
+            background: #2a2a2a;
+        }
+
+        .sidebar-item.active {
+            background: #333;
+            border-right: 3px solid #ff0000;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #333;
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 12px 15px;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .video-meta {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .player-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .player-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            margin: 15px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .player-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #ff0000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            background: rgba(255, 0, 0, 0.15);
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            color: #ff7777;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                padding: 10px;
+            }
+            .logo {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- هدر -->
+    <div class="header">
+        <div class="logo">▶ YouTube Proxy</div>
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" 
+                   placeholder="جستجو در یوتیوب..." 
+                   onkeypress="if(event.key==='Enter') search()">
+            <button class="btn btn-red" onclick="search()">🔍 جستجو</button>
+        </div>
+    </div>
+
+    <!-- محتوای اصلی -->
+    <div class="main-content">
+        <!-- سایدبار -->
+        <div class="sidebar">
+            <div class="sidebar-item active" onclick="loadTrending()">
+                <span>🔥</span> ویدیوهای پرطرفدار
+            </div>
+            <div class="sidebar-item" onclick="search('موسیقی جدید')">
+                <span>🎵</span> موسیقی
+            </div>
+            <div class="sidebar-item" onclick="search('گیمینگ')">
+                <span>🎮</span> گیمینگ
+            </div>
+            <div class="sidebar-item" onclick="search('آموزش برنامه نویسی')">
+                <span>💻</span> آموزش
+            </div>
+            <div class="sidebar-item" onclick="search('خبرهای امروز')">
+                <span>📰</span> اخبار
+            </div>
+            <div class="sidebar-item" onclick="search('ورزش')">
+                <span>⚽</span> ورزش
+            </div>
+            <div class="sidebar-item" onclick="search('فیلم کمدی')">
+                <span>😂</span> طنز و سرگرمی
+            </div>
+            <div class="sidebar-item" onclick="search('مستند')">
+                <span>🎬</span> مستند
+            </div>
+        </div>
+
+        <!-- محتوا -->
+        <div class="content-area" id="content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>در حال بارگذاری ویدیوهای پرطرفدار...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PROXY_URL = '/api/proxy';
+        const CONTENT = document.getElementById('content');
+        const SEARCH_INPUT = document.getElementById('searchInput');
+        
+        let currentQuery = '';
+        let currentPage = 'trending';
+
+        // بارگذاری اولیه
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTrending();
+        });
+
+        // آپدیت active در سایدبار
+        function updateSidebar(activeIndex) {
+            document.querySelectorAll('.sidebar-item').forEach((item, i) => {
+                item.classList.toggle('active', i === activeIndex);
+            });
+        }
+
+        // جستجو
+        function search(term) {
+            const query = term || SEARCH_INPUT.value.trim();
+            if (!query) return;
+            
+            currentQuery = query;
+            currentPage = 'search';
+            SEARCH_INPUT.value = query;
+            updateSidebar(-1);
+            
+            loadVideos(query);
+        }
+
+        // پرطرفدارها
+        function loadTrending() {
+            currentQuery = '';
+            currentPage = 'trending';
+            SEARCH_INPUT.value = '';
+            updateSidebar(0);
+            
+            loadVideos('');
+        }
+
+        // لود ویدیوها
+        async function loadVideos(query = '') {
+            CONTENT.innerHTML = '<div class="loading"><div class="spinner"></div><p>در حال بارگذاری...</p></div>';
+
+            try {
+                let videos = [];
+                
+                if (query) {
+                    videos = await searchYouTube(query);
+                } else {
+                    videos = await getTrending();
+                }
+
+                if (videos.length === 0) {
+                    CONTENT.innerHTML = '<div class="error-box">😔 هیچ ویدیویی پیدا نشد. عبارت دیگری را جستجو کنید.</div>';
+                    return;
+                }
+
+                displayVideos(videos);
+            } catch (error) {
+                console.error('Error:', error);
+                CONTENT.innerHTML = `<div class="error-box">❌ خطا در بارگذاری: ${error.message}<br><br>
+                    <button class="btn btn-dark" onclick="loadTrending()">🔄 تلاش مجدد</button>
+                </div>`;
+            }
+        }
+
+        // اسکرپ کردن یوتیوب
+        async function searchYouTube(query) {
+            const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&hl=en`;
+            const proxyUrl = `${PROXY_URL}?url=${encodeURIComponent(searchUrl)}`;
+            
+            const response = await fetch(proxyUrl);
+            if (!response.ok) throw new Error('خطا در ارتباط با پروکسی');
+            
+            const html = await response.text();
+            
+            // استخراج داده از HTML یوتیوب
+            const match = html.match(/var ytInitialData\s*=\s*({.*?});<\/script>/);
+            if (!match) throw new Error('ساختار صفحه تغییر کرده. لطفاً دوباره تلاش کنید.');
+            
+            const data = JSON.parse(match[1]);
+            const videos = [];
+            
+            try {
+                const contents = data.contents.twoColumnSearchResultsRenderer.primaryContents.sectionListRenderer.contents;
+                
+                for (const section of contents) {
+                    const items = section.itemSectionRenderer?.contents || [];
+                    for (const item of items) {
+                        const vr = item.videoRenderer;
+                        if (vr) {
+                            videos.push({
+                                id: vr.videoId,
+                                title: vr.title?.runs?.[0]?.text || 'بدون عنوان',
+                                channel: vr.ownerText?.runs?.[0]?.text || 'نامشخص',
+                                thumbnail: vr.thumbnail?.thumbnails?.[0]?.url || '',
+                                views: vr.viewCountText?.simpleText || '',
+                                time: vr.publishedTimeText?.simpleText || '',
+                            });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Parse error:', e);
+            }
+            
+            return videos.filter(v => v.id).slice(0, 24);
+        }
+
+        // ویدیوهای پرطرفدار
+        async function getTrending() {
+            const trendingUrl = 'https://www.youtube.com/feed/trending?hl=en';
+            const proxyUrl = `${PROXY_URL}?url=${encodeURIComponent(trendingUrl)}`;
+            
+            const response = await fetch(proxyUrl);
+            if (!response.ok) throw new Error('خطا در ارتباط با پروکسی');
+            
+            const html = await response.text();
+            
+            const match = html.match(/var ytInitialData\s*=\s*({.*?});<\/script>/);
+            if (!match) throw new Error('ساختار صفحه تغییر کرده. لطفاً دوباره تلاش کنید.');
+            
+            const data = JSON.parse(match[1]);
+            const videos = [];
+            
+            try {
+                const tabs = data.contents.twoColumnBrowseResultsRenderer.tabs;
+                const contents = tabs[0].tabRenderer.content.sectionListRenderer.contents;
+                
+                for (const section of contents) {
+                    const items = section.itemSectionRenderer?.contents || [];
+                    for (const item of items) {
+                        const vr = item.videoRenderer;
+                        if (vr) {
+                            videos.push({
+                                id: vr.videoId,
+                                title: vr.title?.runs?.[0]?.text || 'بدون عنوان',
+                                channel: vr.ownerText?.runs?.[0]?.text || 'نامشخص',
+                                thumbnail: vr.thumbnail?.thumbnails?.[0]?.url || '',
+                                views: vr.viewCountText?.simpleText || '',
+                                time: vr.publishedTimeText?.simpleText || '',
+                            });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Parse error:', e);
+            }
+            
+            return videos.filter(v => v.id).slice(0, 24);
+        }
+
+        // نمایش ویدیوها
+        function displayVideos(videos) {
+            const title = currentPage === 'trending' ? '🔥 ویدیوهای پرطرفدار' : `نتایج جستجو برای: ${currentQuery}`;
+            
+            let html = `<div class="section-title">${title}</div><div class="video-grid">`;
+            
+            videos.forEach(video => {
+                const thumb = video.thumbnail || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" fill="%23333"><rect width="320" height="180"/><text x="50%" y="50%" fill="%23888" text-anchor="middle" dy=".3em" font-size="14">No Image</text></svg>';
+                
+                html += `
+                    <div class="video-card" onclick="playVideo('${video.id}', '${escapeHtml(video.title)}')">
+                        <div class="video-thumbnail">
+                            <img src="${thumb}" alt="${escapeHtml(video.title)}" loading="lazy" 
+                                 onerror="this.parentElement.innerHTML='<div style=\\'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:%23333;color:%23888\\'>بدون تصویر</div>'">
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">${escapeHtml(video.title)}</div>
+                            <div class="video-meta">${video.channel}</div>
+                            <div class="video-meta">${video.views} • ${video.time}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            CONTENT.innerHTML = html;
+        }
+
+        // پخش ویدیو
+        function playVideo(videoId, title) {
+            currentPage = 'player';
+            
+            CONTENT.innerHTML = `
+                <div class="player-wrapper">
+                    <button class="btn btn-dark back-btn" onclick="goBack()">⬅ بازگشت به لیست</button>
+                    <h2 style="font-size:18px;margin-bottom:10px;">${title}</h2>
+                    <div class="player-container">
+                        <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
+                                allow="autoplay; encrypted-media; picture-in-picture" 
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            `;
+        }
+
+        // بازگشت
+        function goBack() {
+            if (currentQuery) {
+                loadVideos(currentQuery);
+            } else {
+                loadTrending();
+            }
+        }
+
+        // امنیتی: escape کردن HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
